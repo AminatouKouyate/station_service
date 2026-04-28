@@ -1,0 +1,56 @@
+.content-wrapper {
+    position: relative;
+}
+
+.content-wrapper::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('/logo-principal.png') no-repeat center center;
+    background-size: 60%;
+    opacity: 0.5;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.content-wrapper > * {
+    position: relative;
+    z-index: 1;
+}
+
+.content-wrapper .card,
+.content-wrapper .info-box,
+.content-wrapper .small-box,
+.content-wrapper .box {
+    background-color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.content-wrapper .card-body,
+.content-wrapper table {
+    background-color: transparent !important;
+}
+
+.dropdown-menu {
+    z-index: 1050 !important;
+    background-color: #fff !important;
+    display: none;
+}
+
+.dropdown-menu.show,
+.dropdown.show .dropdown-menu {
+    display: block !important;
+}
+
+.content-header {
+    overflow: visible !important;
+    position: relative;
+    z-index: 100;
+}
+
+.content {
+    position: relative;
+    z-index: 1;
+}
