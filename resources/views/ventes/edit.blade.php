@@ -22,11 +22,11 @@
                             <select name="pompe_id" id="pompe_id" class="form-control @error('pompe_id') is-invalid @enderror" required>
                                 <option value="">Sélectionner une pompe</option>
                                 @foreach($pumps as $pompe)
-                                    <option value="{{ $pompe->id }}" data-prix="{{ $pompe->citerne->produit->prix_vente }}"
+                                    <option value="{{ $pompe->id }}" data-prix="{{ $pompe->citerne->produit->prix_vente ?? 0 }}"
                                             data-stock="{{ $pompe->citerne->stock_actuel }}"
-                                            data-produit="{{ $pompe->citerne->produit->nom }}"
+                                            data-produit="{{ $pompe->citerne->produit_actuel_label }}"
                                             {{ old('pompe_id', $vente->pompe_id) == $pompe->id ? 'selected' : '' }}>
-                                        {{ $pompe->nom }} — {{ $pompe->citerne->produit->nom ?? 'Produit indisponible' }}
+                                        {{ $pompe->nom }} — {{ $pompe->citerne->produit_actuel_label }}
                                     </option>
                                 @endforeach
                             </select>
@@ -43,7 +43,10 @@
                         <div class="form-row">
                             <div class="form-group col-md-6">
                                 <label for="prix_unitaire">Prix unitaire (FCFA)</label>
-                                <input type="text" id="prix_unitaire" class="form-control" value="{{ $vente->prix_unitaire }}" readonly>
+                                <input type="number" step="0.01" min="0" name="prix_unitaire" id="prix_unitaire" class="form-control @error('prix_unitaire') is-invalid @enderror" value="{{ old('prix_unitaire', $vente->prix_unitaire) }}">
+                                @error('prix_unitaire')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="stock_disponible">Stock disponible (L)</label>
@@ -72,43 +75,5 @@
 @stop
 
 @section('js')
-    <script>
-        const pumpOptions = Array.from(document.querySelectorAll('#pompe_id option'))
-            .filter(option => option.value !== '')
-            .map(option => ({
-                id: option.value,
-                produit: option.dataset.produit,
-                prix: parseFloat(option.dataset.prix || '0'),
-                stock: parseFloat(option.dataset.stock || '0'),
-            }));
-
-        const pompeSelect = document.getElementById('pompe_id');
-        const produitLabel = document.getElementById('produit_label');
-        const prixUnitaire = document.getElementById('prix_unitaire');
-        const stockDisponible = document.getElementById('stock_disponible');
-        const quantiteInput = document.getElementById('quantite');
-        const montantInput = document.getElementById('montant');
-
-        function updateSaleFields() {
-            const selected = pumpOptions.find(item => item.id === pompeSelect.value);
-
-            if (selected) {
-                produitLabel.value = selected.produit;
-                prixUnitaire.value = selected.prix.toFixed(2);
-                stockDisponible.value = selected.stock.toFixed(2);
-            } else {
-                produitLabel.value = '';
-                prixUnitaire.value = '';
-                stockDisponible.value = '';
-            }
-
-            const quantity = parseFloat(quantiteInput.value) || 0;
-            const total = selected ? quantity * selected.prix : 0;
-            montantInput.value = total > 0 ? total.toFixed(2) : '';
-        }
-
-        pompeSelect.addEventListener('change', updateSaleFields);
-        quantiteInput.addEventListener('input', updateSaleFields);
-        document.addEventListener('DOMContentLoaded', updateSaleFields);
-    </script>
+@vite('resources/js/vente-edit-form.js')
 @stop

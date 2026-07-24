@@ -38,8 +38,8 @@
                             <label for="role">Rôle</label>
                             <select name="role" id="role" class="form-control @error('role') is-invalid @enderror" required>
                                 @foreach($roles as $role)
-                                    <option value="{{ $role }}" {{ old('role', 'caissier') === $role ? 'selected' : '' }}>
-                                        {{ ['admin' => 'Admin', 'gerant' => 'Gérant', 'caissier' => 'Caissier', 'pompiste' => 'Pompiste'][$role] ?? $role }}
+                                    <option value="{{ $role }}" {{ old('role', 'pompiste') === $role ? 'selected' : '' }}>
+                                        {{ ['admin' => 'Admin', 'gerant' => 'Gérant', 'pompiste' => 'Pompiste', 'comptable' => 'Comptable'][$role] ?? $role }}
                                     </option>
                                 @endforeach
                             </select>

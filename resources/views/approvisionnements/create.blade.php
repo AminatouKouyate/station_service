@@ -1,89 +1,75 @@
 @extends('adminlte::page')
 
-@section('title', 'Ajouter une livraison')
+@section('title', isset($selectedCiterne) ? 'Approvisionner '.$selectedCiterne->libelle : 'Demander un approvisionnement')
 
 @section('content_header')
-    <h1>Ajouter une livraison</h1>
+    <div class="d-flex justify-content-between align-items-center">
+        <h1>
+            <i class="fas fa-truck-loading mr-2"></i>
+            @if(isset($selectedCiterne) && $selectedCiterne)
+                Approvisionner — {{ $selectedCiterne->libelle }}
+            @else
+                Demander un approvisionnement
+            @endif
+        </h1>
+        <a href="{{ $cancelUrl ?? route('approvisionnements.index') }}" class="btn btn-default">
+            <i class="fas fa-arrow-left mr-1"></i> Retour
+        </a>
+    </div>
 @stop
 
 @section('content')
+    @if(isset($selectedCiterne) && $selectedCiterne)
+        <div class="alert alert-light border mb-3">
+            <i class="fas fa-database text-primary mr-1"></i>
+            <strong>{{ $selectedCiterne->libelle }}</strong> —
+            {{ $selectedCiterne->produit_actuel_label }} —
+            stock : {{ number_format($selectedCiterne->stock_actuel, 0, ',', ' ') }} /
+            {{ number_format($selectedCiterne->capacite_max, 0, ',', ' ') }} L
+            ({{ number_format($selectedCiterne->disponible, 0, ',', ' ') }} L disponibles).
+            <br><small class="text-muted">Pas de station ici : le carburant entre dans la citerne. La station sera approvisionnée plus tard depuis cette citerne.</small>
+        </div>
+    @endif
+
     <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card card-primary">
+        <div class="col-lg-8">
+            <div class="card card-outline card-primary">
                 <div class="card-header">
-                    <h3 class="card-title">Nouvel approvisionnement</h3>
+                    <h3 class="card-title">
+                        <i class="fas fa-truck-loading mr-1"></i>
+                        @if(isset($selectedCiterne) && $selectedCiterne)
+                            Nouvel approvisionnement pour cette citerne
+                        @else
+                            Nouvelle demande d'approvisionnement
+                        @endif
+                    </h3>
                 </div>
                 <form action="{{ route('approvisionnements.store') }}" method="POST">
                     @csrf
                     <div class="card-body">
-                        <div class="form-group">
-                            <label for="fournisseur_id">Fournisseur</label>
-                            <select name="fournisseur_id" id="fournisseur_id" class="form-control @error('fournisseur_id') is-invalid @enderror" required>
-                                <option value="">-- Sélectionner un fournisseur --</option>
-                                @foreach($fournisseurs as $fournisseur)
-                                    <option value="{{ $fournisseur->id }}" {{ old('fournisseur_id') == $fournisseur->id ? 'selected' : '' }}>
-                                        {{ $fournisseur->nom }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('fournisseur_id')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <div class="form-group">
-                            <label for="citerne_id">Citerne</label>
-                            <select name="citerne_id" id="citerne_id" class="form-control @error('citerne_id') is-invalid @enderror" required>
-                                <option value="">-- Sélectionner une citerne --</option>
-                                @foreach($citernes as $citerne)
-                                    <option value="{{ $citerne->id }}" {{ old('citerne_id') == $citerne->id ? 'selected' : '' }}>
-                                        #{{ $citerne->id }} — {{ $citerne->produit->nom ?? 'Produit inconnu' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('citerne_id')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="quantite">Quantité livrée (L)</label>
-                                    <input type="number" name="quantite" id="quantite" step="0.01" min="0"
-                                           class="form-control @error('quantite') is-invalid @enderror"
-                                           value="{{ old('quantite') }}" required>
-                                    @error('quantite')
-                                        <span class="invalid-feedback">{{ $message }}</span>
-                                    @enderror
-                                </div>
+                        @if ($errors->any())
+                            <div class="alert alert-danger">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="prix_unitaire">Prix unitaire (FCFA)</label>
-                                    <input type="number" name="prix_unitaire" id="prix_unitaire" step="0.01" min="0"
-                                           class="form-control @error('prix_unitaire') is-invalid @enderror"
-                                           value="{{ old('prix_unitaire') }}" required>
-                                    @error('prix_unitaire')
-                                        <span class="invalid-feedback">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="date_approvisionnement">Date d'approvisionnement</label>
-                            <input type="date" name="date_approvisionnement" id="date_approvisionnement"
-                                   class="form-control @error('date_approvisionnement') is-invalid @enderror"
-                                   value="{{ old('date_approvisionnement', now()->toDateString()) }}" required>
-                            @error('date_approvisionnement')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
+                        @endif
+                        @include('approvisionnements._form')
                     </div>
                     <div class="card-footer d-flex justify-content-between">
-                        <a href="{{ route('approvisionnements.index') }}" class="btn btn-default">Annuler</a>
-                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        <a href="{{ $cancelUrl ?? route('approvisionnements.index') }}" class="btn btn-default">
+                            <i class="fas fa-times mr-1"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane mr-1"></i>
+                            @can('valider_approvisionnement')
+                                Enregistrer
+                            @else
+                                Envoyer la demande
+                            @endcan
+                        </button>
                     </div>
                 </form>
             </div>

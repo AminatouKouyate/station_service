@@ -63,7 +63,7 @@ return [
     |
     */
 
-    'logo' => '<b>KOYERA</b> GROUP',
+    'logo' => '<b>GESTION</b> STATIONS',
     'logo_img' => 'logo-principal.png',
     'logo_img_class' => 'brand-image elevation-3',
     'logo_img_xl' => null,
@@ -86,7 +86,7 @@ return [
     'auth_logo' => [
         'enabled' => true,
         'img' => [
-            'path' => 'Logo Principal.png',
+            'path' => 'logo-principal.png',
             'alt' => 'Koyera Group',
             'class' => '',
             'width' => 120,
@@ -110,10 +110,10 @@ return [
     */
 
     'preloader' => [
-        'enabled' => true,
+        'enabled' => false,
         'mode' => 'fullscreen',
         'img' => [
-            'path' => 'Logo Principal.png',
+            'path' => 'logo-principal.png',
             'alt' => 'Koyera Group',
             'effect' => 'animation__shake',
             'width' => 120,
@@ -134,10 +134,10 @@ return [
     */
 
     'usermenu_enabled' => true,
-    'usermenu_header' => false,
+    'usermenu_header' => true,
     'usermenu_header_class' => 'bg-primary',
     'usermenu_image' => false,
-    'usermenu_desc' => false,
+    'usermenu_desc' => true,
     'usermenu_profile_url' => false,
 
     /*
@@ -300,17 +300,17 @@ return [
 
     'menu' => [
         [
-            'text' => 'Dashboard',
+            'text' => 'Tableau de bord',
             'route' => 'dashboard',
-            'icon' => 'fas fa-fw fa-tachometer-alt',
+            'icon' => 'fas fa-fw fa-th-large',
         ],
-        // GESTION : admin + gérant
+        // GESTION : admin + gérant + comptable
         ['header' => 'GESTION', 'can' => 'gestion'],
         [
             'text' => 'Stations',
             'route' => 'stations.index',
             'icon' => 'fas fa-fw fa-building',
-            'can' => 'gestion',
+            'can' => 'view_stations',
         ],
         [
             'text' => 'Produits',
@@ -322,14 +322,15 @@ return [
             'text' => 'Citernes',
             'route' => 'citernes.index',
             'icon' => 'fas fa-fw fa-tint',
-            'can' => 'gestion',
+            'can' => 'view_citernes',
         ],
         [
-            'text' => 'Pompes',
-            'route' => 'pompes.index',
-            'icon' => 'fas fa-fw fa-oil-can',
-            'can' => 'gestion',
+            'text' => 'Voyages Citerne',
+            'route' => 'voyages.index',
+            'icon' => 'fas fa-fw fa-route',
+            'can' => 'admin',
         ],
+
         [
             'text' => 'Fournisseurs',
             'route' => 'fournisseurs.index',
@@ -340,15 +341,15 @@ return [
             'text' => 'Approvisionnements',
             'route' => 'approvisionnements.index',
             'icon' => 'fas fa-fw fa-boxes',
-            'can' => 'gestion',
+            'can' => 'operations',
         ],
-        // OPÉRATIONS : admin + gérant + caissier
+        // OPÉRATIONS : admin + gérant + comptable
         ['header' => 'OPÉRATIONS', 'can' => 'operations'],
         [
             'text' => 'Clients',
             'route' => 'clients.index',
             'icon' => 'fas fa-fw fa-user-tie',
-            'can' => 'operations',
+            'can' => 'gestion',
         ],
         [
             'text' => 'Dépenses',
@@ -360,27 +361,34 @@ return [
             'text' => 'Documents',
             'route' => 'documents.index',
             'icon' => 'fas fa-fw fa-file-invoice',
-            'can' => 'operations',
+            'can' => 'view_documents',
         ],
-        // VENTES : tous les rôles
-        ['header' => 'VENTES'],
+        // VENTES : admin + gérant + pompiste
+        ['header' => 'VENTES', 'can' => 'pompiste'],
         [
             'text' => 'Ventes',
             'route' => 'ventes.index',
             'icon' => 'fas fa-fw fa-cash-register',
+            'can' => 'pompiste',
         ],
-        // RAPPORTS : admin + gérant + caissier
-        ['header' => 'RAPPORTS', 'can' => 'operations'],
+        // RAPPORTS : admin + comptable
+        ['header' => 'RAPPORTS', 'can' => 'view_prix_achat'],
         [
             'text' => 'Rapports & Stats',
             'route' => 'rapports.index',
             'icon' => 'fas fa-fw fa-chart-bar',
-            'can' => 'operations',
+            'can' => 'view_prix_achat',
+        ],
+        [
+            'text' => 'Historique',
+            'route' => 'historique.index',
+            'icon' => 'fas fa-fw fa-history',
+            'can' => 'view_logs',
         ],
         // ADMINISTRATION : admin uniquement
         ['header' => 'ADMINISTRATION', 'can' => 'admin'],
         [
-            'text' => 'Utilisateurs',
+            'text' => 'Personnel',
             'route' => 'users.index',
             'icon' => 'fas fa-fw fa-users',
             'can' => 'admin',
@@ -499,6 +507,16 @@ return [
                     'type' => 'css',
                     'asset' => true,
                     'location' => 'css/custom.css',
+                ],
+            ],
+        ],
+        'DeleteModal' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'js',
+                    'asset' => true,
+                    'location' => 'js/delete-modal.js',
                 ],
             ],
         ],

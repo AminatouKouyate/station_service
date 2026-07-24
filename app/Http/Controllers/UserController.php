@@ -27,12 +27,22 @@ class UserController extends Controller
             $query->where('role', $role);
         }
 
+        // KPIs (sur l'ensemble filtré, avant pagination)
+        $nombreUsers = (clone $query)->count();
+        $nombreActifs = (clone $query)->where('is_active', true)->count();
+        $nombreBloques = (clone $query)->where('is_active', false)->count();
+        $nombreAdmins = (clone $query)->where('role', 'admin')->count();
+
         $users = $query->latest()->paginate(10)->withQueryString();
 
         return view('users.index', [
             'users' => $users,
             'filters' => $request->only(['search', 'role']),
             'roles' => User::ROLES,
+            'nombreUsers' => $nombreUsers,
+            'nombreActifs' => $nombreActifs,
+            'nombreBloques' => $nombreBloques,
+            'nombreAdmins' => $nombreAdmins,
         ]);
     }
 

@@ -18,6 +18,16 @@
                     @method('PUT')
                     <div class="card-body">
                         <div class="form-group">
+                            <label for="type">Type de client</label>
+                            <select name="type" id="type" class="form-control @error('type') is-invalid @enderror" required>
+                                <option value="detaillant" {{ old('type', $client->type) == 'detaillant' ? 'selected' : '' }}>Détaillant</option>
+                                <option value="grossiste" {{ old('type', $client->type) == 'grossiste' ? 'selected' : '' }}>Grossiste</option>
+                            </select>
+                            @error('type')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        <div class="form-group">
                             <label for="nom">Nom</label>
                             <input type="text" name="nom" id="nom" class="form-control @error('nom') is-invalid @enderror"
                                    value="{{ old('nom', $client->nom) }}" required>

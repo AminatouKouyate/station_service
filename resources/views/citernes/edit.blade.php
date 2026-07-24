@@ -27,10 +27,35 @@
                             @enderror
                         </div>
 
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="plaque_avant">Plaque avant</label>
+                                    <input type="text" name="plaque_avant" id="plaque_avant"
+                                           class="form-control @error('plaque_avant') is-invalid @enderror"
+                                           value="{{ old('plaque_avant', $citerne->plaque_avant) }}" placeholder="Ex: AB-1234-CD">
+                                    @error('plaque_avant')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="plaque_arriere">Plaque arrière</label>
+                                    <input type="text" name="plaque_arriere" id="plaque_arriere"
+                                           class="form-control @error('plaque_arriere') is-invalid @enderror"
+                                           value="{{ old('plaque_arriere', $citerne->plaque_arriere) }}" placeholder="Ex: EF-5678-GH">
+                                    @error('plaque_arriere')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="form-group">
-                            <label for="produit_id">Produit</label>
-                            <select name="produit_id" id="produit_id" class="form-control @error('produit_id') is-invalid @enderror" required>
-                                <option value="">-- Sélectionner un produit --</option>
+                            <label for="produit_id">Produit actuel</label>
+                            <select name="produit_id" id="produit_id" class="form-control @error('produit_id') is-invalid @enderror">
+                                <option value="">— Vide (aucun produit) —</option>
                                 @foreach($produits as $produit)
                                     <option value="{{ $produit->id }}" {{ old('produit_id', $citerne->produit_id) == $produit->id ? 'selected' : '' }}>
                                         {{ $produit->nom }} ({{ $produit->type }})
@@ -45,11 +70,11 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="capacite">Capacité maximale (L)</label>
-                                    <input type="number" name="capacite" id="capacite" step="0.01" min="0"
-                                           class="form-control @error('capacite') is-invalid @enderror"
-                                           value="{{ old('capacite', $citerne->capacite) }}" required>
-                                    @error('capacite')
+                                    <label for="capacite_max">Capacité maximale (L)</label>
+                                    <input type="number" name="capacite_max" id="capacite_max" step="0.01" min="0"
+                                           class="form-control @error('capacite_max') is-invalid @enderror"
+                                           value="{{ old('capacite_max', $citerne->capacite_max) }}" required>
+                                    @error('capacite_max')
                                         <span class="invalid-feedback">{{ $message }}</span>
                                     @enderror
                                 </div>

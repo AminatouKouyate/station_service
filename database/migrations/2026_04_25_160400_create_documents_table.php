@@ -8,7 +8,7 @@ return new class extends Migration {
     {
         Schema::create('documents', function (Blueprint $table) {
             $table->id();
-            $table->string('type'); // facture, bon_commande, bon_livraison, bon_reception, proforma
+            $table->string('type'); // types : facture, bon_commande, bon_livraison, bon_reception, proforma
             $table->string('numero')->unique();
             $table->foreignId('client_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('fournisseur_id')->nullable()->constrained()->nullOnDelete();

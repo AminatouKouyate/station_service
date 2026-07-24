@@ -12,11 +12,10 @@
             <a href="{{ route('pompes.edit', $pompe) }}" class="btn btn-info">
                 <i class="fas fa-edit"></i> Modifier
             </a>
-            <form action="{{ route('pompes.destroy', $pompe) }}" method="POST" class="d-inline"
-                  onsubmit="return confirm('Supprimer cette pompe ?')">
+            <form action="{{ route('pompes.destroy', $pompe) }}" method="POST" class="d-inline delete-form">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn btn-danger">
+                <button type="button" class="btn btn-danger btn-delete" data-message="Supprimer cette pompe ?">
                     <i class="fas fa-trash"></i> Supprimer
                 </button>
             </form>
@@ -37,7 +36,7 @@
                         <dd class="col-sm-8">#{{ $pompe->citerne->id ?? '—' }}</dd>
 
                         <dt class="col-sm-4">Produit</dt>
-                        <dd class="col-sm-8">{{ $pompe->citerne->produit->nom ?? '—' }}</dd>
+                        <dd class="col-sm-8">{{ $pompe->citerne->produit_actuel_label ?? '—' }}</dd>
 
                         <dt class="col-sm-4">Stock actuel</dt>
                         <dd class="col-sm-8">{{ number_format($pompe->citerne->stock_actuel ?? 0, 2, ',', ' ') }} L</dd>

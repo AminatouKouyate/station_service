@@ -13,29 +13,53 @@ class VenteController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Vente::with(['pompe.citerne.produit', 'user'])->latest();
+        $user = $request->user();
+        $query = Vente::with(['pompe.citerne.produit', 'station', 'produit', 'user', 'client'])->latest();
+
+        if (!$user->isAdmin() && $user->station_id) {
+            $query->whereHas('pompe', fn($q) => $q->where('station_id', $user->station_id));
+        }
 
         // Pompiste ne voit que ses propres ventes
-        if ($request->user()->isPompiste()) {
-            $query->where('user_id', $request->user()->id);
+        if ($user->isPompiste()) {
+            $query->where('user_id', $user->id);
         }
 
         if ($search = $request->input('search')) {
-            $query->whereHas('pompe', fn($q) => $q->where('nom', 'like', "%{$search}%"))
-                  ->orWhereHas('produit', fn($q) => $q->where('nom', 'like', "%{$search}%"))
-                  ->orWhereHas('user', fn($q) => $q->where('name', 'like', "%{$search}%"));
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('pompe', fn($q2) => $q2->where('nom', 'like', "%{$search}%"))
+                  ->orWhereHas('produit', fn($q2) => $q2->where('nom', 'like', "%{$search}%"))
+                  ->orWhereHas('user', fn($q2) => $q2->where('name', 'like', "%{$search}%"));
+            });
         }
+
+        // KPIs (sur l'ensemble filtré, avant pagination)
+        $nombreVentes = (clone $query)->count();
+        $recettesTotales = (clone $query)->sum('prix_total');
+        $quantiteTotale = (clone $query)->sum('quantite');
+        $beneficeTotal = $user->isAdmin() ? (clone $query)->get()->sum('benefice') : 0;
 
         $ventes = $query->paginate(15)->withQueryString();
 
-        return view('ventes.index', compact('ventes'));
+        return view('ventes.index', compact(
+            'ventes',
+            'nombreVentes',
+            'recettesTotales',
+            'quantiteTotale',
+            'beneficeTotal'
+        ));
     }
 
     public function create(Request $request): View
     {
-        $pumps = Pompe::with(['citerne.produit'])
-            ->whereHas('citerne.produit')
-            ->get();
+        $user = $request->user();
+        $pumpsQuery = Pompe::with(['citerne.produit'])->whereHas('citerne.produit');
+
+        if (!$user->isAdmin() && $user->station_id) {
+            $pumpsQuery->where('station_id', $user->station_id);
+        }
+
+        $pumps = $pumpsQuery->get();
 
         $selectedPump = null;
         if ($request->filled('pompe_id')) {
@@ -103,13 +127,15 @@ class VenteController extends Controller
     public function edit(Vente $vente): View
     {
         $user = auth()->user();
-        if ($user->isPompiste() || $user->isCaissier()) {
+        if ($user->isPompiste()) {
             abort(403, 'Accès non autorisé.');
         }
 
-        $pumps = Pompe::with(['citerne.produit'])
-            ->whereHas('citerne.produit')
-            ->get();
+        $pumpsQuery = Pompe::with(['citerne.produit'])->whereHas('citerne.produit');
+        if (!$user->isAdmin() && $user->station_id) {
+            $pumpsQuery->where('station_id', $user->station_id);
+        }
+        $pumps = $pumpsQuery->get();
 
         $vente->load(['pompe.citerne.produit']);
 
@@ -188,7 +214,7 @@ class VenteController extends Controller
     public function destroy(Vente $vente): RedirectResponse
     {
         $user = auth()->user();
-        if ($user->isPompiste() || $user->isCaissier()) {
+        if ($user->isPompiste()) {
             abort(403, 'Accès non autorisé.');
         }
 

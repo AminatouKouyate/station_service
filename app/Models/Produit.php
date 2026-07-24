@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 
+/** Modèle Produit — représente un produit vendu (ex: essence, gasoil, lubrifiant). */
 class Produit extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'nom',
         'type',
@@ -20,6 +23,7 @@ class Produit extends Model
         'stock' => 'decimal:2',
     ];
 
+    /** Scope — filtre les produits actifs (si la colonne is_active existe). */
     public function scopeActive($query)
     {
         if (Schema::hasColumn($query->getModel()->getTable(), 'is_active')) {
@@ -29,11 +33,13 @@ class Produit extends Model
         return $query;
     }
 
+    /** Citernes contenant ce produit. */
     public function citernes()
     {
         return $this->hasMany(Citerne::class);
     }
 
+    /** Ventes de ce produit. */
     public function ventes()
     {
         return $this->hasMany(Vente::class);

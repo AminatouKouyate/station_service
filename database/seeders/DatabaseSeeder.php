@@ -29,18 +29,18 @@ class DatabaseSeeder extends Seeder
         ]);
 
         User::factory()->create([
-            'name' => 'Caissier Test',
-            'email' => 'caissier@station.com',
-            'password' => bcrypt('password'),
-            'role' => 'caissier',
-            'is_active' => true,
-        ]);
-
-        User::factory()->create([
             'name' => 'Pompiste Test',
             'email' => 'pompiste@station.com',
             'password' => bcrypt('password'),
             'role' => 'pompiste',
+            'is_active' => true,
+        ]);
+
+        User::factory()->create([
+            'name' => 'Comptable Test',
+            'email' => 'comptable@station.com',
+            'password' => bcrypt('password'),
+            'role' => 'comptable',
             'is_active' => true,
         ]);
     }

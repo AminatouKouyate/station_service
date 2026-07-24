@@ -2,18 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Approvisionnement;
+use App\Models\Depense;
 use App\Models\Station;
+use App\Models\StationProduit;
 use App\Models\Vente;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+/** Contrôleur des stations-service — CRUD complet avec vue détaillée (index journalier, stock, ventes). */
 class StationController extends Controller
 {
+    /** Liste des stations avec recherche + tableau de bord d'ensemble. */
     public function index(Request $request): View
     {
-        $query = Station::withCount(['citernes', 'pompes']);
+        $query = Station::withCount(['pompes']);
 
         if ($search = $request->input('search')) {
             $query->where('nom', 'like', "%{$search}%")
@@ -22,7 +28,37 @@ class StationController extends Controller
 
         $stations = $query->latest()->paginate(10)->withQueryString();
 
-        return view('stations.index', compact('stations'));
+        // ---- Tableau de bord (statistiques globales, mois en cours) ----
+        $debutMois = now()->startOfMonth();
+        $finMois = now()->endOfMonth();
+
+        $totalStations = Station::count();
+        $stationsActives = Station::where('is_active', true)->count();
+        $totalPompes = DB::table('pompes')->count();
+
+        $ventesMois = Vente::whereBetween('date_vente', [$debutMois, $finMois])->sum('prix_total');
+        $depensesMois = Depense::whereBetween('date_depense', [$debutMois, $finMois])->sum('montant');
+        $beneficeMois = $ventesMois - $depensesMois;
+
+        $stockTotal = StationProduit::sum('stock');
+
+        // Ventes du mois par station (pour la colonne du tableau)
+        $ventesParStation = Vente::whereBetween('date_vente', [$debutMois, $finMois])
+            ->select('station_id', DB::raw('SUM(prix_total) as total'))
+            ->groupBy('station_id')
+            ->pluck('total', 'station_id');
+
+        return view('stations.index', compact(
+            'stations',
+            'totalStations',
+            'stationsActives',
+            'totalPompes',
+            'ventesMois',
+            'depensesMois',
+            'beneficeMois',
+            'stockTotal',
+            'ventesParStation'
+        ));
     }
 
     public function create(): View
@@ -38,46 +74,91 @@ class StationController extends Controller
             'telephone' => 'nullable|string|max:50',
         ]);
 
-        Station::create($request->only(['nom', 'adresse', 'telephone']));
+        $station = Station::create($request->only(['nom', 'adresse', 'telephone']));
+        ActivityLog::log('station_ajoutee', "Station « {$station->nom} » ajoutée.", $station);
 
         return redirect()->route('stations.index')->with('success', 'Station ajoutée avec succès.');
     }
 
-    public function show(Station $station): View
+    /** Détail d'une station : index journalier par produit, stock, totaux financiers et dernières opérations. */
+    public function show(Request $request, Station $station): View
     {
-        $station->load(['citernes.produit', 'pompes.citerne.produit', 'pompes.ventes', 'depenses', 'users']);
+        $user = $request->user();
+        $date = $request->input('date', now()->format('Y-m-d'));
 
-        $pompeIds = $station->pompes->pluck('id');
-        $citerneIds = $station->citernes->pluck('id');
+        $station->load(['pompes', 'users']);
 
-        $totalVentes = Vente::whereIn('pompe_id', $pompeIds)->sum('prix_total');
-        $totalDepenses = $station->depenses->sum('montant');
-        $totalAppros = Approvisionnement::whereIn('citerne_id', $citerneIds)->sum('prix_total');
-        $benefice = $totalVentes - $totalDepenses - $totalAppros;
+        // Index journalier — ventes du jour par produit
+        $indexJournalier = Vente::where('station_id', $station->id)
+            ->whereDate('date_vente', $date)
+            ->select('produit_id', DB::raw('SUM(quantite) as total_quantite'), DB::raw('SUM(prix_total) as total_montant'))
+            ->groupBy('produit_id')
+            ->with('produit')
+            ->get();
 
-        $ventes = Vente::whereIn('pompe_id', $pompeIds)
-            ->with('produit', 'pompe', 'client')
-            ->latest()
+        $totalJournalier = $indexJournalier->sum('total_montant');
+        $totalLitresJour = $indexJournalier->sum('total_quantite');
+
+        // Stock par produit
+        $stockParProduit = StationProduit::where('station_id', $station->id)
+            ->with('produit')
+            ->get();
+
+        // Totaux (filtrés sur la date sélectionnée)
+        $totalVentes = Vente::where('station_id', $station->id)
+            ->whereDate('date_vente', $date)
+            ->sum('prix_total');
+
+        $totalDepenses = Depense::where('station_id', $station->id)
+            ->whereDate('date_depense', $date)
+            ->sum('montant');
+
+        $totalAppros = Approvisionnement::where('station_id', $station->id)
+            ->where('statut', 'valide')
+            ->whereDate('date_approvisionnement', $date)
+            ->sum('prix_total');
+
+        $benefice = $totalVentes - $totalDepenses;
+
+        // Dernières ventes
+        $ventes = Vente::where('station_id', $station->id)
+            ->with('produit', 'user', 'client')
+            ->latest('date_vente')
             ->take(10)
             ->get();
 
-        $depenses = $station->depenses()->latest()->take(10)->get();
+        $depenses = $station->depenses()->latest('date_depense')->take(10)->get();
 
-        $appros = Approvisionnement::whereIn('citerne_id', $citerneIds)
-            ->with('fournisseur', 'citerne.produit')
-            ->latest()
-            ->take(10)
+        $appros = Approvisionnement::where('station_id', $station->id)
+            ->whereDate('date_approvisionnement', $date)
+            ->with(['fournisseur', 'produit', 'citerne'])
+            ->latest('date_approvisionnement')
+            ->get();
+
+        $totalLitresAppros = $appros->where('statut', 'valide')->sum('quantite');
+
+        $approsRecents = Approvisionnement::where('station_id', $station->id)
+            ->with(['fournisseur', 'produit', 'citerne'])
+            ->latest('date_approvisionnement')
+            ->take(15)
             ->get();
 
         return view('stations.show', compact(
             'station',
+            'date',
+            'indexJournalier',
+            'totalJournalier',
+            'totalLitresJour',
+            'stockParProduit',
             'totalVentes',
             'totalDepenses',
             'totalAppros',
+            'totalLitresAppros',
             'benefice',
             'ventes',
             'depenses',
-            'appros'
+            'appros',
+            'approsRecents'
         ));
     }
 
@@ -95,12 +176,14 @@ class StationController extends Controller
         ]);
 
         $station->update($request->only(['nom', 'adresse', 'telephone']));
+        ActivityLog::log('station_modifiee', "Station « {$station->nom} » modifiée.", $station);
 
         return redirect()->route('stations.index')->with('success', 'Station modifiée avec succès.');
     }
 
     public function destroy(Station $station): RedirectResponse
     {
+        ActivityLog::log('station_supprimee', "Station « {$station->nom} » supprimée.", $station);
         $station->delete();
 
         return redirect()->route('stations.index')->with('success', 'Station supprimée avec succès.');

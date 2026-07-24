@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/** Modèle DocumentLigne — représente une ligne de détail d'un document commercial. */
 class DocumentLigne extends Model
 {
     protected $fillable = [
@@ -20,6 +21,7 @@ class DocumentLigne extends Model
         'montant' => 'decimal:2',
     ];
 
+    /** Document parent auquel appartient cette ligne. */
     public function document()
     {
         return $this->belongsTo(Document::class);

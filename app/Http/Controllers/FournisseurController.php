@@ -2,16 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Fournisseur;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/** Contrôleur des fournisseurs — CRUD des fournisseurs de carburant. */
 class FournisseurController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Fournisseur::query();
+        $query = Fournisseur::withCount('approvisionnements')
+            ->withSum(['approvisionnements as appros_montant' => fn ($q) => $q->where('statut', 'valide')], 'prix_total');
 
         if ($search = $request->input('search')) {
             $query->where('nom', 'like', "%{$search}%")
@@ -19,9 +22,20 @@ class FournisseurController extends Controller
                   ->orWhere('telephone', 'like', "%{$search}%");
         }
 
+        // KPIs (sur l'ensemble filtré, avant pagination)
+        $stats = (clone $query)->get();
+        $nombreFournisseurs = $stats->count();
+        $totalApprovisionnements = $stats->sum('approvisionnements_count');
+        $montantApprovisionnements = $stats->sum('appros_montant');
+
         $fournisseurs = $query->latest()->paginate(10)->withQueryString();
 
-        return view('fournisseurs.index', compact('fournisseurs'));
+        return view('fournisseurs.index', compact(
+            'fournisseurs',
+            'nombreFournisseurs',
+            'totalApprovisionnements',
+            'montantApprovisionnements'
+        ));
     }
 
     public function create(): View
@@ -37,7 +51,8 @@ class FournisseurController extends Controller
             'telephone' => 'nullable|string|max:50',
         ]);
 
-        Fournisseur::create($request->only(['nom', 'contact', 'telephone']));
+        $fournisseur = Fournisseur::create($request->only(['nom', 'contact', 'telephone']));
+        ActivityLog::log('fournisseur_ajoute', "Fournisseur « {$fournisseur->nom} » ajouté.", $fournisseur);
 
         return redirect()->route('fournisseurs.index')->with('success', 'Fournisseur ajouté avec succès.');
     }
@@ -63,12 +78,14 @@ class FournisseurController extends Controller
         ]);
 
         $fournisseur->update($request->only(['nom', 'contact', 'telephone']));
+        ActivityLog::log('fournisseur_modifie', "Fournisseur « {$fournisseur->nom} » modifié.", $fournisseur);
 
         return redirect()->route('fournisseurs.index')->with('success', 'Fournisseur modifié avec succès.');
     }
 
     public function destroy(Fournisseur $fournisseur): RedirectResponse
     {
+        ActivityLog::log('fournisseur_supprime', "Fournisseur « {$fournisseur->nom} » supprimé.", $fournisseur);
         $fournisseur->delete();
 
         return redirect()->route('fournisseurs.index')->with('success', 'Fournisseur supprimé avec succès.');

@@ -4,9 +4,9 @@
 
 @section('content_header')
     <div class="d-flex justify-content-between align-items-center">
-        <h1>Gestion des Citernes</h1>
-        <a href="{{ route('citernes.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Ajouter une Citerne
+        <h1><i class="fas fa-gas-pump mr-2"></i> Gestion des Citernes</h1>
+        <a href="{{ route('citernes.create') }}" class="btn btn-warning">
+            <i class="fas fa-plus mr-1"></i> Ajouter une citerne
         </a>
     </div>
 @stop
@@ -14,65 +14,127 @@
 @section('content')
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show">
-            <button type="button" class="close" data-dismiss="alert">&times;</button>
-            {{ session('success') }}
+            <button type="button" class="close" data-dismiss="alert">&times;</button>{{ session('success') }}
         </div>
     @endif
 
-    <div class="card">
-        <div class="card-header">
-            <form action="{{ route('citernes.index') }}" method="GET" class="form-inline">
-                <div class="input-group mr-2">
-                    <input type="text" name="search" class="form-control" placeholder="Rechercher par produit ou type..."
-                           value="{{ request('search') }}">
+    {{-- Filtres --}}
+    <div class="card card-outline card-primary mb-3">
+        <div class="card-body py-2">
+            <form action="{{ route('citernes.index') }}" method="GET" class="form-inline flex-wrap" style="gap:0.5rem;">
+                <input type="text" name="search" class="form-control form-control-sm mr-2" placeholder="Nom, plaque, produit..." value="{{ request('search') }}">
+                <div class="custom-control custom-checkbox mr-2">
+                    <input type="checkbox" class="custom-control-input" id="disponible" name="disponible" value="1" {{ request('disponible') ? 'checked' : '' }}>
+                    <label class="custom-control-label" for="disponible">Disponibles uniquement</label>
                 </div>
-                <button type="submit" class="btn btn-default">
-                    <i class="fas fa-search"></i> Filtrer
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="fas fa-filter mr-1"></i> Filtrer
                 </button>
+                <a href="{{ route('citernes.index') }}" class="btn btn-link btn-sm">Réinitialiser</a>
             </form>
         </div>
+    </div>
 
-        <div class="card-body p-0">
-            <table class="table table-striped table-hover mb-0">
+    {{-- KPIs --}}
+    <div class="row">
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-blue"><i class="fas fa-gas-pump"></i></div>
+                <p class="kpi-label">Citernes</p>
+                <h3>{{ $nombreCiternes }}</h3>
+                <small class="text-muted">Total enregistrées</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-teal"><i class="fas fa-database"></i></div>
+                <p class="kpi-label">Capacité totale</p>
+                <h3>{{ number_format($capaciteTotale, 0, ',', ' ') }} <span class="kpi-unit">L</span></h3>
+                <small class="text-muted">Toutes citernes</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-green"><i class="fas fa-oil-can"></i></div>
+                <p class="kpi-label">Stock total</p>
+                <h3>{{ number_format($stockTotal, 0, ',', ' ') }} <span class="kpi-unit">L</span></h3>
+                <small class="text-success">Remplissage {{ $tauxRemplissage }}%</small>
+            </div>
+        </div>
+        @if(auth()->user() && auth()->user()->isAdmin())
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon kpi-icon-orange"><i class="fas fa-coins"></i></div>
+                    <p class="kpi-label">Valeur du stock</p>
+                    <h3>{{ number_format($valeurStock, 0, ',', ' ') }} <span class="kpi-unit">FCFA</span></h3>
+                    <small class="text-muted">Au prix d'achat</small>
+                </div>
+            </div>
+        @else
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon kpi-icon-purple"><i class="fas fa-percent"></i></div>
+                    <p class="kpi-label">Remplissage moyen</p>
+                    <h3>{{ $tauxRemplissage }} <span class="kpi-unit">%</span></h3>
+                    <small class="text-muted">Stock / capacité</small>
+                </div>
+            </div>
+        @endif
+    </div>
+
+    {{-- Liste des citernes --}}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title"><i class="fas fa-list mr-1"></i> Détail des citernes</h3>
+            <span class="badge badge-primary">{{ $nombreCiternes }} citerne(s)</span>
+        </div>
+        <div class="card-body table-responsive p-0">
+            <table class="table table-hover mb-0">
                 <thead>
                     <tr>
-                        <th>Produit</th>
-                        <th>Type</th>
-                        <th>Capacité max</th>
-                        <th>Stock actuel</th>
-                        <th>Disponible</th>
-                        <th>Dernière mise à jour</th>
+                        <th>Nom / Plaques</th>
+                        <th>Produit actuel</th>
+                        <th class="text-right">Capacité (L)</th>
+                        <th class="text-right">Stock (L)</th>
+                        <th>Remplissage</th>
+                        @if(auth()->user() && auth()->user()->isAdmin())
+                            <th class="text-right">Prix unitaire (FCFA)</th>
+                            <th class="text-right">Valeur stock (FCFA)</th>
+                        @endif
                         <th class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($citernes as $citerne)
+                    @forelse($citernes as $cit)
+                        @php $pct = $cit->capacite_max > 0 ? round($cit->stock_actuel / $cit->capacite_max * 100) : 0; @endphp
                         <tr>
-                            <td>
-                                <i class="fas fa-gas-pump text-primary mr-1"></i>
-                                {{ $citerne->produit->nom }}
+                            <td>{{ $cit->libelle }}</td>
+                            <td>{{ $cit->produit_actuel_label }}</td>
+                            <td class="text-right">{{ number_format($cit->capacite_max, 0, ',', ' ') }}</td>
+                            <td class="text-right">{{ number_format($cit->stock_actuel, 0, ',', ' ') }}</td>
+                            <td style="min-width:120px">
+                                <div class="progress progress-sm">
+                                    <div class="progress-bar {{ $pct > 50 ? 'bg-success' : ($pct > 20 ? 'bg-warning' : 'bg-danger') }}" style="width:{{ $pct }}%"></div>
+                                </div>
+                                <small>{{ $pct }}%</small>
                             </td>
-                            <td><span class="badge badge-info">{{ $citerne->produit->type }}</span></td>
-                            <td>{{ number_format($citerne->capacite_max, 2, ',', ' ') }} L</td>
-                            <td>{{ number_format($citerne->stock_actuel, 2, ',', ' ') }} L</td>
-                            <td>
-                                <span class="badge badge-{{ $citerne->disponible <= 0 ? 'danger' : ($citerne->disponible < 100 ? 'warning' : 'success') }}">
-                                    {{ number_format($citerne->disponible, 2, ',', ' ') }} L
-                                </span>
-                            </td>
-                            <td>{{ $citerne->updated_at->format('d/m/Y H:i') }}</td>
-                            <td class="text-right">
-                                <a href="{{ route('citernes.show', $citerne) }}" class="btn btn-sm btn-secondary">
+                            @if(auth()->user() && auth()->user()->isAdmin())
+                                <td class="text-right">{{ $cit->prix_achat_unitaire ? number_format($cit->prix_achat_unitaire, 0, ',', ' ') : '—' }}</td>
+                                <td class="text-right font-weight-bold">{{ $cit->prix_achat_unitaire ? number_format($cit->stock_actuel * $cit->prix_achat_unitaire, 0, ',', ' ') : '—' }}</td>
+                            @endif
+                            <td class="text-right text-nowrap">
+                                <a href="{{ route('citernes.show', $cit) }}" class="btn btn-xs btn-info" title="Détail">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <a href="{{ route('citernes.edit', $citerne) }}" class="btn btn-sm btn-info">
+                                <a href="{{ route('citernes.approvisionner', $cit) }}" class="btn btn-xs btn-success" title="Approvisionner">
+                                    <i class="fas fa-truck-loading"></i>
+                                </a>
+                                <a href="{{ route('citernes.edit', $cit) }}" class="btn btn-xs btn-warning" title="Modifier">
                                     <i class="fas fa-edit"></i>
                                 </a>
-                                <form action="{{ route('citernes.destroy', $citerne) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Supprimer cette citerne ?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">
+                                <form action="{{ route('citernes.destroy', $cit) }}" method="POST" class="d-inline">
+                                    @csrf @method('DELETE')
+                                    <button type="button" class="btn btn-xs btn-danger btn-delete" data-message="Supprimer ?" title="Supprimer">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
@@ -80,17 +142,17 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">Aucune citerne trouvée.</td>
+                            <td colspan="{{ (auth()->user() && auth()->user()->isAdmin()) ? 8 : 6 }}" class="text-center text-muted py-4">
+                                <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                                Aucune citerne trouvée.
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-
         @if($citernes->hasPages())
-            <div class="card-footer">
-                {{ $citernes->links() }}
-            </div>
+            <div class="card-footer">{{ $citernes->links() }}</div>
         @endif
     </div>
 @stop

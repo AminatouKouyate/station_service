@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (!Schema::hasColumn('citernes', 'station_id')) {
+            return;
+        }
+
+        Schema::table('citernes', function (Blueprint $table) {
+            $table->dropForeign(['station_id']);
+            $table->dropColumn('station_id');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('citernes', function (Blueprint $table) {
+            $table->foreignId('station_id')->nullable()->after('id')->constrained('stations')->nullOnDelete();
+        });
+    }
+};

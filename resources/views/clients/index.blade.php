@@ -4,41 +4,82 @@
 
 @section('content_header')
     <div class="d-flex justify-content-between align-items-center">
-        <h1>Gestion des Clients</h1>
-        <a href="{{ route('clients.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Ajouter un Client
+        <h1><i class="fas fa-users mr-2"></i> Gestion des Clients</h1>
+        <a href="{{ route('clients.create') }}" class="btn btn-warning">
+            <i class="fas fa-plus mr-1"></i> Ajouter un Client
         </a>
     </div>
 @stop
 
 @section('content')
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            <button type="button" class="close" data-dismiss="alert">&times;</button>
-            {{ session('success') }}
-        </div>
-    @endif
+    <x-alert-success />
 
-    <div class="card">
-        <div class="card-header">
-            <form action="{{ route('clients.index') }}" method="GET" class="form-inline">
-                <div class="input-group mr-2">
-                    <input type="text" name="search" class="form-control" placeholder="Rechercher un client..."
-                           value="{{ request('search') }}">
-                </div>
-                <button type="submit" class="btn btn-default">
-                    <i class="fas fa-search"></i> Filtrer
+    {{-- Filtres --}}
+    <div class="card card-outline card-primary mb-3">
+        <div class="card-body py-2">
+            <form action="{{ route('clients.index') }}" method="GET" class="form-inline flex-wrap" style="gap:0.5rem;">
+                <input type="text" name="search" class="form-control form-control-sm mr-2" placeholder="Nom, téléphone, adresse..."
+                       value="{{ request('search') }}">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="fas fa-filter mr-1"></i> Filtrer
                 </button>
+                <a href="{{ route('clients.index') }}" class="btn btn-link btn-sm">Réinitialiser</a>
             </form>
         </div>
-        <div class="card-body p-0">
+    </div>
+
+    {{-- KPIs --}}
+    <div class="row">
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-blue"><i class="fas fa-users"></i></div>
+                <p class="kpi-label">Clients</p>
+                <h3>{{ $nombreClients }}</h3>
+                <small class="text-muted">Total enregistrés</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-orange"><i class="fas fa-store"></i></div>
+                <p class="kpi-label">Grossistes</p>
+                <h3>{{ $nombreGrossistes }}</h3>
+                <small class="text-muted">Clients grossistes</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-teal"><i class="fas fa-user-tag"></i></div>
+                <p class="kpi-label">Détaillants</p>
+                <h3>{{ $nombreDetaillants }}</h3>
+                <small class="text-muted">Clients détaillants</small>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="kpi-card">
+                <div class="kpi-icon kpi-icon-green"><i class="fas fa-coins"></i></div>
+                <p class="kpi-label">Chiffre d'affaires</p>
+                <h3>{{ number_format($chiffreAffaires, 0, ',', ' ') }} <span class="kpi-unit">FCFA</span></h3>
+                <small class="text-success">Total des ventes</small>
+            </div>
+        </div>
+    </div>
+
+    {{-- Liste des clients --}}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title"><i class="fas fa-list mr-1"></i> Détail des clients</h3>
+            <span class="badge badge-primary">{{ $nombreClients }} client(s)</span>
+        </div>
+        <div class="card-body table-responsive p-0">
             <table class="table table-striped table-hover mb-0">
                 <thead>
                     <tr>
                         <th>Nom</th>
+                        <th>Type</th>
                         <th>Téléphone</th>
                         <th>Adresse</th>
                         <th>Email</th>
+                        <th class="text-right">CA (FCFA)</th>
                         <th class="text-right">Actions</th>
                     </tr>
                 </thead>
@@ -46,29 +87,22 @@
                     @forelse($clients as $client)
                         <tr>
                             <td>{{ $client->nom }}</td>
+                            <td><span class="badge {{ $client->type === 'grossiste' ? 'badge-warning' : 'badge-info' }}">{{ ucfirst($client->type) }}</span></td>
                             <td>{{ $client->telephone ?? '—' }}</td>
                             <td>{{ $client->adresse ?? '—' }}</td>
                             <td>{{ $client->email ?? '—' }}</td>
+                            <td class="text-right font-weight-bold">{{ number_format($client->ventes_sum_prix_total ?? 0, 0, ',', ' ') }}</td>
                             <td class="text-right">
-                                <a href="{{ route('clients.show', $client) }}" class="btn btn-sm btn-secondary">
-                                    <i class="fas fa-eye"></i>
-                                </a>
-                                <a href="{{ route('clients.edit', $client) }}" class="btn btn-sm btn-info">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <form action="{{ route('clients.destroy', $client) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Supprimer ce client ?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </form>
+                                <x-action-buttons
+                                    :showRoute="route('clients.show', $client)"
+                                    :editRoute="route('clients.edit', $client)"
+                                    :deleteRoute="route('clients.destroy', $client)"
+                                    deleteConfirm="Supprimer ce client ?" />
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-4">Aucun client trouvé.</td>
+                            <td colspan="7" class="text-center text-muted py-4">Aucun client trouvé.</td>
                         </tr>
                     @endforelse
                 </tbody>

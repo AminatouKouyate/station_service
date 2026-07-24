@@ -1,8 +1,115 @@
-.content-wrapper {
-    position: relative;
+/* ============================================
+   Barre latérale — Thème bleu marine (correspondant à dashboard.png)
+   ============================================ */
+
+/* --- Fond de la barre latérale --- */
+.main-sidebar,
+.main-sidebar::before {
+    background: #04152d !important;
 }
 
-.content-wrapper::before {
+/* --- En-tête de la marque --- */
+.main-sidebar .brand-link {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+    padding: 14px 16px !important;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.main-sidebar .brand-link .brand-image {
+    max-height: 36px;
+    margin-right: 6px;
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(0,123,255,0.3);
+}
+.main-sidebar .brand-link .brand-text {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #fff !important;
+}
+
+/* --- En-têtes de section de la barre latérale (masqués pour un aspect épuré) --- */
+.nav-sidebar .nav-header {
+    color: rgba(255,255,255,0.25) !important;
+    font-size: 10px !important;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 18px 16px 6px !important;
+    font-weight: 600;
+}
+
+/* --- Éléments de navigation --- */
+.main-sidebar .nav-sidebar > .nav-item {
+    margin: 1px 8px;
+}
+.main-sidebar .nav-sidebar > .nav-item > .nav-link {
+    color: #aeb9c7 !important;
+    border-radius: 6px !important;
+    padding: 10px 14px !important;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+.main-sidebar .nav-sidebar > .nav-item > .nav-link .nav-icon {
+    color: #7a8a9e !important;
+    font-size: 16px;
+    width: 22px;
+    text-align: center;
+    margin-right: 10px;
+    transition: color 0.2s ease;
+}
+
+/* --- Survol --- */
+.main-sidebar .nav-sidebar > .nav-item > .nav-link:hover {
+    background: rgba(255,255,255,0.06) !important;
+    color: #fff !important;
+}
+.main-sidebar .nav-sidebar > .nav-item > .nav-link:hover .nav-icon {
+    color: #fff !important;
+}
+
+/* --- Élément actif --- */
+.main-sidebar .nav-sidebar > .nav-item > .nav-link.active,
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
+.sidebar-dark-navy .nav-sidebar > .nav-item > .nav-link.active {
+    background: #007bff !important;
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(0,123,255,0.35);
+    font-weight: 600;
+}
+.main-sidebar .nav-sidebar > .nav-item > .nav-link.active .nav-icon {
+    color: #fff !important;
+}
+
+/* --- Barre de défilement de la barre latérale --- */
+.main-sidebar .os-scrollbar-handle {
+    background: rgba(255,255,255,0.12) !important;
+}
+
+/* --- Panneau utilisateur en bas de la barre latérale --- */
+.sidebar .user-panel {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-bottom: none;
+    padding: 12px 16px;
+}
+.sidebar .user-panel .info {
+    color: #fff;
+}
+.sidebar .user-panel .info a {
+    color: #fff !important;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* ============================================
+   Filigrane d'arrière-plan — visible partout
+   ============================================ */
+body {
+    position: relative;
+}
+body::before {
     content: '';
     position: fixed;
     top: 0;
@@ -11,46 +118,93 @@
     height: 100%;
     background: url('/logo-principal.png') no-repeat center center;
     background-size: 60%;
-    opacity: 0.5;
+    opacity: 0.6;
     z-index: 0;
     pointer-events: none;
 }
-
+.content-wrapper {
+    background: transparent !important;
+}
 .content-wrapper > * {
     position: relative;
     z-index: 1;
 }
 
-.content-wrapper .card,
-.content-wrapper .info-box,
-.content-wrapper .small-box,
-.content-wrapper .box {
-    background-color: rgba(255, 255, 255, 0.75) !important;
+/* ============================================
+   Modales — assurer la visibilité au-dessus de toutes les couches
+   ============================================ */
+.modal-backdrop {
+    z-index: 1040 !important;
+}
+.modal {
+    z-index: 1050 !important;
 }
 
-.content-wrapper .card-body,
-.content-wrapper table {
-    background-color: transparent !important;
-}
-
+/* ============================================
+   Menus déroulants
+   ============================================ */
 .dropdown-menu {
     z-index: 1050 !important;
     background-color: #fff !important;
     display: none;
 }
-
 .dropdown-menu.show,
 .dropdown.show .dropdown-menu {
     display: block !important;
 }
-
 .content-header {
     overflow: visible !important;
     position: relative;
     z-index: 100;
 }
 
-.content {
-    position: relative;
-    z-index: 1;
+/* ============================================
+   Cartes — Semi-transparentes (contraste amélioré)
+   ============================================ */
+.content-wrapper .card {
+    background: rgba(255, 255, 255, 0.45) !important;
+    backdrop-filter: blur(4px) !important;
+    border: 1px solid rgba(255,255,255,0.3) !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.10) !important;
+}
+.content-wrapper .card .card-header {
+    background: rgba(255, 255, 255, 0.35) !important;
+    border-bottom: 1px solid rgba(0,0,0,0.08) !important;
+}
+.content-wrapper .table {
+    background: transparent;
+}
+.content-wrapper .table thead th {
+    background: rgba(255, 255, 255, 0.4) !important;
+    border-top: none !important;
+    color: #1a1a1a !important;
+    font-weight: 700 !important;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.1) !important;
+}
+.content-wrapper .table tbody td {
+    color: #2c3e50 !important;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.05) !important;
+}
+.content-wrapper .table tbody tr {
+    background: transparent;
+    transition: background 0.2s ease;
+}
+.content-wrapper .table-striped tbody tr:nth-of-type(odd) {
+    background: rgba(255, 255, 255, 0.25) !important;
+}
+.content-wrapper .table-hover tbody tr:hover {
+    background: rgba(255, 255, 255, 0.5) !important;
+    transform: scale(1.01);
+}
+
+/* --- Barre de navigation et en-tête de contenu transparents --- */
+.main-header.navbar {
+    background: rgba(255, 255, 255, 0.4) !important;
+    backdrop-filter: blur(4px);
+}
+.content-header {
+    background: transparent !important;
+}
+.content-wrapper .content {
+    background: transparent !important;
 }

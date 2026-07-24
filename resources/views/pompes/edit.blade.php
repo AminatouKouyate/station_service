@@ -27,12 +27,27 @@
                         </div>
 
                         <div class="form-group">
+                            <label for="station_id">Station</label>
+                            <select name="station_id" id="station_id" class="form-control @error('station_id') is-invalid @enderror" required>
+                                <option value="">-- Sélectionner une station --</option>
+                                @foreach($stations as $station)
+                                    <option value="{{ $station->id }}" {{ old('station_id', $pompe->station_id) == $station->id ? 'selected' : '' }}>
+                                        {{ $station->nom }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('station_id')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
                             <label for="citerne_id">Citerne</label>
                             <select name="citerne_id" id="citerne_id" class="form-control @error('citerne_id') is-invalid @enderror" required>
                                 <option value="">-- Sélectionner une citerne --</option>
                                 @foreach($citernes as $citerne)
                                     <option value="{{ $citerne->id }}" {{ old('citerne_id', $pompe->citerne_id) == $citerne->id ? 'selected' : '' }}>
-                                        #{{ $citerne->id }} — {{ $citerne->produit->nom ?? 'Produit inconnu' }}
+                                        #{{ $citerne->id }} — {{ $citerne->produit_actuel_label }}
                                     </option>
                                 @endforeach
                             </select>

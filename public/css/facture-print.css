@@ -1,0 +1,352 @@
+@page {
+    size: A4;
+    margin: 12mm;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    color: #2c3e50;
+    position: relative;
+    background: #fff;
+}
+
+/* Filigrane */
+.watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.06;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.watermark img {
+    width: 1400px;
+    max-width: 115vw;
+    height: auto;
+}
+
+.content {
+    position: relative;
+    z-index: 1;
+}
+
+/* Bande de couleur supérieure */
+.top-band {
+    background: linear-gradient(135deg, #1a5276, #2980b9);
+    height: 8px;
+    border-radius: 4px 4px 0 0;
+    margin-bottom: 0;
+}
+
+/* En-tête */
+.header {
+    background: linear-gradient(135deg, #1a5276, #2980b9);
+    color: #fff;
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-radius: 0 0 8px 8px;
+    margin-bottom: 25px;
+}
+
+.header img {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.4);
+    background: #fff;
+    object-fit: contain;
+    padding: 4px;
+}
+
+.header-text h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+.header-text .subtitle {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+}
+
+.header-text .nif {
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 4px;
+    background: rgba(255,255,255,0.15);
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 3px;
+}
+
+.header-text .phone {
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+/* Badge titre du document */
+.doc-title {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.doc-title span {
+    display: inline-block;
+    background: linear-gradient(135deg, #1a5276, #2980b9);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 10px 35px;
+    border-radius: 25px;
+}
+
+/* Section informations */
+.info-section {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 25px;
+    gap: 20px;
+}
+
+.info-card {
+    flex: 1;
+    border: 1px solid #dce6f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.info-card-header {
+    background: #eaf2f8;
+    padding: 8px 15px;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #1a5276;
+    border-bottom: 1px solid #dce6f0;
+}
+
+.info-card-body {
+    padding: 12px 15px;
+}
+
+.info-card-body table td {
+    padding: 3px 10px 3px 0;
+    vertical-align: top;
+    font-size: 13px;
+}
+
+.info-card-body table td:first-child {
+    font-weight: 600;
+    color: #555;
+    white-space: nowrap;
+}
+
+/* Tableau des lignes */
+.lines-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-bottom: 25px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #dce6f0;
+}
+
+.lines-table th {
+    background: linear-gradient(135deg, #1a5276, #2980b9);
+    color: #fff;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.lines-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.lines-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.lines-table tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+.lines-table td.text-right,
+.lines-table th.text-right {
+    text-align: right;
+}
+
+.lines-table td.text-center,
+.lines-table th.text-center {
+    text-align: center;
+}
+
+/* Total */
+.total-section {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 25px;
+}
+
+.total-box {
+    background: linear-gradient(135deg, #1a5276, #2980b9);
+    color: #fff;
+    padding: 14px 30px;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 8px;
+    letter-spacing: 0.5px;
+}
+
+/* Notes */
+.notes-section {
+    margin-bottom: 30px;
+    padding: 14px 18px;
+    border-left: 4px solid #2980b9;
+    background-color: #f0f7fd;
+    border-radius: 0 8px 8px 0;
+}
+
+.notes-section strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #1a5276;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Section signature */
+.signature-section {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    gap: 40px;
+}
+
+.signature-box {
+    flex: 1;
+}
+
+.signature-box .title {
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #1a5276;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 4px;
+    margin-bottom: 60px;
+}
+
+.signature-box .line {
+    border-top: 1px dotted #999;
+    margin-top: 50px;
+    padding-top: 5px;
+    font-size: 11px;
+    color: #888;
+}
+
+/* Boutons d'action (écran uniquement) */
+.actions {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.actions a,
+.actions button {
+    display: inline-block;
+    padding: 10px 28px;
+    margin: 0 5px;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.actions a {
+    background: #ecf0f1;
+    color: #2c3e50;
+}
+
+.actions button {
+    background: linear-gradient(135deg, #1a5276, #2980b9);
+    color: #fff;
+}
+
+@media print {
+    .actions {
+        display: none !important;
+    }
+
+    .notes-section {
+        background-color: #f0f7fd !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .header {
+        background: linear-gradient(135deg, #1a5276, #2980b9) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .lines-table th {
+        background: linear-gradient(135deg, #1a5276, #2980b9) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .total-box {
+        background: linear-gradient(135deg, #1a5276, #2980b9) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .doc-title span {
+        background: linear-gradient(135deg, #1a5276, #2980b9) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .lines-table tbody tr:nth-child(even) {
+        background-color: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .info-card-header {
+        background: #eaf2f8 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .watermark {
+        position: fixed;
+    }
+}

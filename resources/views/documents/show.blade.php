@@ -1,4 +1,4 @@
-@extends('adminlte::page')
+ @extends('adminlte::page')
 
 @section('title', $document->type_label . ' ' . $document->numero)
 
@@ -25,9 +25,6 @@
                         <dt class="col-sm-4">Type</dt>
                         <dd class="col-sm-8"><span class="badge badge-info">{{ $document->type_label }}</span></dd>
 
-                        <dt class="col-sm-4">Date</dt>
-                        <dd class="col-sm-8">{{ $document->date_document->format('d/m/Y') }}</dd>
-
                         @if($document->client)
                             <dt class="col-sm-4">Client</dt>
                             <dd class="col-sm-8">{{ $document->client->nom }}</dd>
@@ -41,10 +38,11 @@
                         <dt class="col-sm-4">Créé par</dt>
                         <dd class="col-sm-8">{{ $document->user->name }}</dd>
 
-                        @if($document->notes)
-                            <dt class="col-sm-4">Notes</dt>
-                            <dd class="col-sm-8">{{ $document->notes }}</dd>
+                        @if($document->montant_paye !== null)
+                            <dt class="col-sm-4">Montant payé</dt>
+                            <dd class="col-sm-8 font-weight-bold">{{ number_format($document->montant_paye, 0, ',', ' ') }} FCFA</dd>
                         @endif
+
                     </dl>
                 </div>
             </div>
@@ -60,8 +58,10 @@
                             <tr>
                                 <th>Désignation</th>
                                 <th>Quantité</th>
-                                <th>Prix unitaire</th>
-                                <th>Montant</th>
+                                @unless(auth()->user()->isGerant() || $document->type === \App\Models\Document::TYPE_BON_COMMANDE)
+                                    <th>Prix unitaire</th>
+                                    <th>Montant</th>
+                                @endunless
                             </tr>
                         </thead>
                         <tbody>
@@ -69,17 +69,21 @@
                                 <tr>
                                     <td>{{ $ligne->designation }}</td>
                                     <td>{{ number_format($ligne->quantite, 2, ',', ' ') }}</td>
-                                    <td>{{ number_format($ligne->prix_unitaire, 0, ',', ' ') }} FCFA</td>
-                                    <td>{{ number_format($ligne->montant, 0, ',', ' ') }} FCFA</td>
+                                    @unless(auth()->user()->isGerant() || $document->type === \App\Models\Document::TYPE_BON_COMMANDE)
+                                        <td>{{ number_format($ligne->prix_unitaire, 0, ',', ' ') }} FCFA</td>
+                                        <td>{{ number_format($ligne->montant, 0, ',', ' ') }} FCFA</td>
+                                    @endunless
                                 </tr>
                             @endforeach
                         </tbody>
-                        <tfoot>
-                            <tr>
-                                <th colspan="3" class="text-right">Total:</th>
-                                <th>{{ number_format($document->montant_total, 0, ',', ' ') }} FCFA</th>
-                            </tr>
-                        </tfoot>
+                        @unless(auth()->user()->isGerant() || $document->type === \App\Models\Document::TYPE_BON_COMMANDE)
+                            <tfoot>
+                                <tr>
+                                    <th colspan="3" class="text-right">Total:</th>
+                                    <th>{{ number_format($document->montant_total, 0, ',', ' ') }} FCFA</th>
+                                </tr>
+                            </tfoot>
+                        @endunless
                     </table>
                 </div>
             </div>
@@ -90,11 +94,10 @@
                     <a href="{{ route('documents.print', $document) }}" target="_blank" class="btn btn-secondary">
                         <i class="fas fa-print"></i> Imprimer Facture
                     </a>
-                    <form action="{{ route('documents.destroy', $document) }}" method="POST" class="d-inline"
-                          onsubmit="return confirm('Supprimer ce document ?')">
+                    <form action="{{ route('documents.destroy', $document) }}" method="POST" class="d-inline delete-form">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-danger">
+                        <button type="button" class="btn btn-danger btn-delete" data-message="Supprimer ce document ?">
                             <i class="fas fa-trash"></i> Supprimer
                         </button>
                     </form>

@@ -18,6 +18,19 @@
                     @method('PUT')
                     <div class="card-body">
                         <div class="form-group">
+                            <label for="category">Catégorie</label>
+                            <select name="category" id="category"
+                                    class="form-control @error('category') is-invalid @enderror">
+                                <option value="">-- Sélectionner --</option>
+                                @foreach($categoryLabels as $key => $label)
+                                    <option value="{{ $key }}" {{ old('category', $depense->category) == $key ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('category')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        <div class="form-group">
                             <label for="description">Description</label>
                             <textarea name="description" id="description" rows="4"
                                       class="form-control @error('description') is-invalid @enderror" required>{{ old('description', $depense->description) }}</textarea>
@@ -35,6 +48,56 @@
                                 @endforeach
                             </select>
                             @error('station_id')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        <div class="form-group">
+                            <label for="citerne_id">Citerne <small class="text-muted">(optionnel — pour dépenses de voyage)</small></label>
+                            <select name="citerne_id" id="citerne_id" class="form-control @error('citerne_id') is-invalid @enderror">
+                                <option value="">— Aucune citerne —</option>
+                                @php $citernes = \App\Models\Citerne::with('produit')->orderBy('nom')->get(); @endphp
+                                @foreach($citernes as $cit)
+                                    <option value="{{ $cit->id }}" {{ old('citerne_id', $depense->citerne_id) == $cit->id ? 'selected' : '' }}>
+                                        {{ $cit->libelle }} — {{ $cit->produit_actuel_label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('citerne_id')<span class="invalid-feedback">{{ $message }}</span>@enderror
+                        </div>
+
+                        @if(isset($voyages) && $voyages->count() > 0)
+                            <div class="form-group">
+                                <label for="vente_id">Voyage (vente citerne)</label>
+                                <select name="vente_id" id="vente_id"
+                                        class="form-control @error('vente_id') is-invalid @enderror">
+                                    <option value="">-- Aucune association --</option>
+                                    @foreach($voyages as $v)
+                                        <option value="{{ $v->id }}"
+                                            {{ old('vente_id', $depense->vente_id) == $v->id ? 'selected' : '' }}>
+                                            #{{ $v->id }} — {{ $v->citerne?->libelle ?? 'Citerne' }} — {{ $v->date_vente?->format('d/m/Y') ?? '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('vente_id')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                                <small class="form-text text-muted">
+                                    Utilisé pour déduire les dépenses du coût du voyage correspondant.
+                                </small>
+                            </div>
+                        @endif
+                        <div class="form-group">
+                            <label for="source_argent">Source de l'argent</label>
+                            <select name="source_argent" id="source_argent"
+                                    class="form-control @error('source_argent') is-invalid @enderror" required>
+                                @foreach($sourceLabels as $key => $label)
+                                    <option value="{{ $key }}" {{ old('source_argent', $depense->source_argent) == $key ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <small class="form-text text-muted">
+                                <strong>Station</strong> = déduit du chiffre d'affaires | <strong>Admin / PDG</strong> = enregistrement uniquement
+                            </small>
+                            @error('source_argent')
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
                         </div>
