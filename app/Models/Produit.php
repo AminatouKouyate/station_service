@@ -10,14 +10,12 @@ class Produit extends Model
     protected $fillable = [
         'nom',
         'type',
-        'prix_achat',
         'prix_vente',
         'stock',
         'unite',
     ];
 
     protected $casts = [
-        'prix_achat' => 'decimal:2',
         'prix_vente' => 'decimal:2',
         'stock' => 'decimal:2',
     ];

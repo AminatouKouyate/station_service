@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('produits', function (Blueprint $table) {
             $table->id();
             $table->string('nom');
-            $table->decimal('prix_achat', 10, 2);
             $table->decimal('prix_vente', 10, 2);
             $table->decimal('stock', 10, 2)->default(0);
             $table->string('unite')->default('litre');

@@ -42,18 +42,7 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="prix_achat">Prix d'achat (FCFA)</label>
-                                    <input type="number" name="prix_achat" id="prix_achat" step="0.01" min="0"
-                                           class="form-control @error('prix_achat') is-invalid @enderror"
-                                           value="{{ old('prix_achat') }}" required>
-                                    @error('prix_achat')
-                                        <span class="invalid-feedback">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="prix_vente">Prix de vente (FCFA)</label>
                                     <input type="number" name="prix_vente" id="prix_vente" step="0.01" min="0"

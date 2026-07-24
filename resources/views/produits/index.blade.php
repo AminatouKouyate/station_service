@@ -48,7 +48,6 @@
                     <tr>
                         <th>Nom</th>
                         <th>Type</th>
-                        <th>Prix Achat</th>
                         <th>Prix Vente</th>
                         <th>Stock</th>
                         <th>Unité</th>
@@ -63,7 +62,6 @@
                                 {{ $produit->nom }}
                             </td>
                             <td><span class="badge badge-info">{{ $produit->type }}</span></td>
-                            <td>{{ number_format($produit->prix_achat, 2, ',', ' ') }} FCFA</td>
                             <td><strong>{{ number_format($produit->prix_vente, 2, ',', ' ') }} FCFA</strong></td>
                             <td>
                                 @if($produit->stock <= 0)
@@ -91,7 +89,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">Aucun produit trouvé.</td>
+                            <td colspan="6" class="text-center text-muted py-4">Aucun produit trouvé.</td>
                         </tr>
                     @endforelse
                 </tbody>
